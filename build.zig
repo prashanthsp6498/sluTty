@@ -1,5 +1,6 @@
 const std = @import("std");
 const build_glfw = @import("src/build/build_glfw.zig");
+const truetype = @import("src/build/truetype.zig");
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
@@ -14,6 +15,7 @@ pub fn build(b: *std.Build) void {
     }
 
     const glfw_lib = build_glfw.build(b, target, optimize);
+    const tt = truetype.build(b, target, optimize);
 
     const mod = b.addModule("slutty", .{
         .root_source_file = b.path("src/root.zig"),
@@ -30,6 +32,7 @@ pub fn build(b: *std.Build) void {
                 .{ .name = "slutty", .module = mod },
                 .{ .name = "glfw", .module = glfw_lib.lib.root_module },
                 .{ .name = "glfw_h", .module = glfw_lib.c_translate },
+                .{ .name = "TrueType", .module = tt },
             },
         }),
     });
