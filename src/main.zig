@@ -2,6 +2,8 @@ const std = @import("std");
 const glfw_h = @import("glfw_h");
 const TrueType = @import("TrueType");
 
+var color = [4]f32{ 1, 1, 1, 1 };
+
 fn glfwWindow() void {
     std.debug.print("Hello world\n", .{});
 
@@ -13,19 +15,46 @@ fn glfwWindow() void {
 
     const window_result = glfw_h.glfwCreateWindow(800, 600, "SluTty", null, null);
 
+    const pts = [_]f32{ -0.5, -0.5, 0, 0.5, 0.5 };
+
     if (window_result) |window| {
+        _ = window.glfwSetKeyCallback(inputCallback);
+        glfw_h.glfwMakeContextCurrent(window);
         while (window.glfwWindowShouldClose() == 0) {
             // window.glfwShowWindow();
+            glfw_h.glClearColor(color[0], color[1], color[2], color[3]);
+            glfw_h.glClear(glfw_h.GL_COLOR_BUFFER_BIT);
+
+            glfw_h.glBegin(glfw_h.GL_TRIANGLES);
+
+            glfw_h.glColor3f(1, 0.3, 0.3);
+            glfw_h.glVertex2d(-0.3, 0);
+
+            glfw_h.glColor3f(0.3, 1, 0.3);
+            glfw_h.glVertex2d(0.3, 0);
+
+            glfw_h.glColor3f(0.3, 0.3, 1);
+            glfw_h.glVertex2d(0, 1);
+
+            glfw_h.glEnd();
+
             glfw_h.glfwSwapBuffers(window);
+
+            _ = pts;
+            glfw_h.glDrawArrays(glfw_h.GL_LINES, 0, 5);
+
             glfw_h.glfwPollEvents();
+
+            // glfw_h.glGenTexture
         }
     } else {
         std.debug.print("Error: Failed to initialize window", .{});
+        glfw_h.glfwTerminate();
         return;
     }
 }
 
-pub fn main(init: std.process.Init) !void {
+fn truetype(init: std.process.Init) void {
     const tt = try TrueType.load(@embedFile("JetBrainsMono-Bold.ttf"));
     const scale = tt.scaleForPixelHeight(50 * (1920 / 1080));
     // const example_string = "G";
@@ -73,4 +102,30 @@ pub fn main(init: std.process.Init) !void {
             }
         }
     }
+}
+fn inputCallback(window: ?*glfw_h.GLFWwindow, key: c_int, scancode: c_int, action: c_int, mods: c_int) callconv(.c) void {
+    _ = window;
+    _ = scancode;
+    _ = action;
+    _ = mods;
+    std.debug.print("{any}\n", .{key});
+    switch (key) {
+        'r' => color[0] = @mod((color[0] + 0.1), 1),
+        'g' => color[1] = @mod((color[1] + 0.1), 1),
+        'b' => color[2] = @mod((color[2] + 0.1), 1),
+        'a' => color[3] = @mod((color[3] + 0.1), 1),
+
+        'R' => color[0] = @mod((color[0] - 0.1), 1),
+        'G' => color[1] = @mod((color[1] - 0.1), 1),
+        'B' => color[2] = @mod((color[2] - 0.1), 1),
+        'A' => color[3] = @mod((color[3] - 0.1), 1),
+        else => {},
+    }
+
+    std.debug.print("color: {any}\n", .{color});
+}
+
+pub fn main(init: std.process.Init) !void {
+    _ = init;
+    glfwWindow();
 }

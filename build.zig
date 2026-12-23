@@ -37,6 +37,8 @@ pub fn build(b: *std.Build) void {
         }),
     });
 
+    exe.root_module.linkSystemLibrary("Gl", .{});
+
     b.installArtifact(exe);
 
     const check_step = b.step("check", "For lsp stuff");
