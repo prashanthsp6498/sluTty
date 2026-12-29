@@ -51,6 +51,9 @@ pub fn build(
         .link_libc = true,
     });
 
+    glfw_h.defineCMacro("GLFW_INCLUDE_GLCOREARB", null);
+    glfw_h.defineCMacro("GL_GLEXT_PROTOTYPES", null);
+
     return .{
         .lib = b.addLibrary(.{ .name = "glfw", .linkage = .static, .root_module = mod }),
         .c_translate = glfw_h.createModule(),
